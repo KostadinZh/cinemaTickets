@@ -38,7 +38,7 @@ public sealed class ProducersServiceTests
         await db.SaveChangesAsync();
 
         var service = new ProducersService(db);
-        await service.Delete(17);
+        await service.DeleteAsync(17);
 
         Assert.NotNull(await db.Actors.FindAsync(17));
         Assert.Null(await db.Producers.FindAsync(17));

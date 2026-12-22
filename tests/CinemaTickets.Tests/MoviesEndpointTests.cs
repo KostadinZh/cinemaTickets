@@ -1,5 +1,5 @@
-using System.Net;
 using System.Data.Common;
+using System.Net;
 using cinemaTickets.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -28,6 +28,14 @@ public sealed class MoviesEndpointTests : IClassFixture<MoviesApplicationFactory
     }
 
     [Fact]
+    public async Task Create_returns_success()
+    {
+        using var response = await _client.GetAsync("/Movies/Create");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Details_returns_not_found_for_missing_movie()
     {
         using var response = await _client.GetAsync("/Movies/Details/99999");
@@ -43,7 +51,7 @@ public sealed class MoviesApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         _connection.Open();
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment("Testing");
         builder.ConfigureServices(services =>
         {
             foreach (var descriptor in services
@@ -59,6 +67,12 @@ public sealed class MoviesApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<DbConnection>(_connection);
             services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
                 options.UseSqlite(serviceProvider.GetRequiredService<DbConnection>()));
+
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlite(_connection)
+                .Options;
+            using var db = new ApplicationDbContext(options);
+            db.Database.EnsureCreated();
         });
     }
 
