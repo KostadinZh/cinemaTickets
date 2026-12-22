@@ -1,6 +1,6 @@
-﻿using cinemaTickets.Models;
-using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using cinemaTickets.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace cinemaTickets.Controllers
 {
@@ -23,10 +23,18 @@ namespace cinemaTickets.Controllers
             return View();
         }
 
+        [Route("Home/NotFound")]
+        public IActionResult NotFoundPage()
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View("NotFound");
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
+
 }

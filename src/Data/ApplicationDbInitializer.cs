@@ -1,59 +1,73 @@
-﻿using cinemaTickets.Data.Enums;
-using cinemaTickets.Models;
 using System;
+using cinemaTickets.Data.Enums;
+using cinemaTickets.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Data
 {
-    public class ApplicationDbInitializer
+    public static class ApplicationDbInitializer
     {
-        public static void Seed(IApplicationBuilder applicationBuilder)
+        public static async Task SeedAsync(IApplicationBuilder applicationBuilder, CancellationToken cancellationToken = default)
+        {
+            using var serviceScope = applicationBuilder.ApplicationServices.CreateScope();
+            var db = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await db.Database.MigrateAsync(cancellationToken);
+
+            if (serviceScope.ServiceProvider.GetRequiredService<IWebHostEnvironment>().IsDevelopment())
+            {
+                await ApplicationDbSeeder.SeedAsync(applicationBuilder, cancellationToken);
+            }
+        }
+    }
+
+    public class ApplicationDbSeeder
+    {
+        public static async Task SeedAsync(IApplicationBuilder applicationBuilder, CancellationToken cancellationToken = default)
         {
             using (var serviceScope = applicationBuilder.ApplicationServices.CreateScope())
             {
-                var db = serviceScope.ServiceProvider.GetService<ApplicationDbContext>();
-
-                db.Database.EnsureCreated();
+                var db = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
                 //Cinema
-                if (!db.Cinemas.Any())
+                if (!await db.Cinemas.AnyAsync(cancellationToken))
                 {
                     db.Cinemas.AddRange(new List<Cinema>()
                     {
                         new Cinema()
                         {
                             Name = "Cinema 1",
-                            Logo = "http://dotnethow.net/images/cinemas/cinema-1.jpeg",
+                            Logo = "/images/placeholder.svg",
                             Description = "This is the description of the first cinema"
                         },
                         new Cinema()
                         {
                             Name = "Cinema 2",
-                            Logo = "http://dotnethow.net/images/cinemas/cinema-2.jpeg",
+                            Logo = "/images/placeholder.svg",
                             Description = "This is the description of the first cinema"
                         },
                         new Cinema()
                         {
                             Name = "Cinema 3",
-                            Logo = "http://dotnethow.net/images/cinemas/cinema-3.jpeg",
+                            Logo = "/images/placeholder.svg",
                             Description = "This is the description of the first cinema"
                         },
                         new Cinema()
                         {
                             Name = "Cinema 4",
-                            Logo = "http://dotnethow.net/images/cinemas/cinema-4.jpeg",
+                            Logo = "/images/placeholder.svg",
                             Description = "This is the description of the first cinema"
                         },
                         new Cinema()
                         {
                             Name = "Cinema 5",
-                            Logo = "http://dotnethow.net/images/cinemas/cinema-5.jpeg",
+                            Logo = "/images/placeholder.svg",
                             Description = "This is the description of the first cinema"
                         },
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync(cancellationToken);
                 }
                 //Actors
-                if (!db.Actors.Any())
+                if (!await db.Actors.AnyAsync(cancellationToken))
                 {
                     db.Actors.AddRange(new List<Actor>()
                     {
@@ -61,38 +75,38 @@ namespace cinemaTickets.Data
                         {
                             FullName = "Actor 1",
                             Bio = "This is the Bio of the first actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/actors/actor-1.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
 
                         },
                         new Actor()
                         {
                             FullName = "Actor 2",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/actors/actor-2.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Actor()
                         {
                             FullName = "Actor 3",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/actors/actor-3.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Actor()
                         {
                             FullName = "Actor 4",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/actors/actor-4.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Actor()
                         {
                             FullName = "Actor 5",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/actors/actor-5.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync(cancellationToken);
                 }
                 //Producers
-                if (!db.Producers.Any())
+                if (!await db.Producers.AnyAsync(cancellationToken))
                 {
                     db.Producers.AddRange(new List<Producer>()
                     {
@@ -100,38 +114,40 @@ namespace cinemaTickets.Data
                         {
                             FullName = "Producer 1",
                             Bio = "This is the Bio of the first actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/producers/producer-1.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
 
                         },
                         new Producer()
                         {
                             FullName = "Producer 2",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/producers/producer-2.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Producer()
                         {
                             FullName = "Producer 3",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/producers/producer-3.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Producer()
                         {
                             FullName = "Producer 4",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/producers/producer-4.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         },
                         new Producer()
                         {
                             FullName = "Producer 5",
                             Bio = "This is the Bio of the second actor",
-                            ProfilePictureURL = "http://dotnethow.net/images/producers/producer-5.jpeg"
+                            ProfilePictureURL = "/images/placeholder.svg"
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync(cancellationToken);
                 }
+                var cinemas = await db.Cinemas.OrderBy(cinema => cinema.Id).ToListAsync(cancellationToken);
+                var producers = await db.Producers.OrderBy(producer => producer.Id).ToListAsync(cancellationToken);
                 //Movies
-                if (!db.Movies.Any())
+                if (!await db.Movies.AnyAsync(cancellationToken))
                 {
                     db.Movies.AddRange(new List<Movie>()
                     {
@@ -139,177 +155,179 @@ namespace cinemaTickets.Data
                         {
                             Name = "Life",
                             Description = "This is the Life movie description",
-                            Price = 39.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-3.jpeg",
+                            Price = 39.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(10),
-                            CinemaId = 3,
-                            ProducerId = 3,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 3"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 3"),
                             MovieCategory = MovieCategory.Documentary
                         },
                         new Movie()
                         {
                             Name = "The Shawshank Redemption",
                             Description = "This is the Shawshank Redemption description",
-                            Price = 29.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-1.jpeg",
+                            Price = 29.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(3),
-                            CinemaId = 1,
-                            ProducerId = 1,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 1"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 1"),
                             MovieCategory = MovieCategory.Action
                         },
                         new Movie()
                         {
                             Name = "Ghost",
                             Description = "This is the Ghost movie description",
-                            Price = 39.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-4.jpeg",
+                            Price = 39.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now,
                             EndDate = DateTime.Now.AddDays(7),
-                            CinemaId = 4,
-                            ProducerId = 4,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 4"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 4"),
                             MovieCategory = MovieCategory.Horror
                         },
                         new Movie()
                         {
                             Name = "Race",
                             Description = "This is the Race movie description",
-                            Price = 39.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-6.jpeg",
+                            Price = 39.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-5),
-                            CinemaId = 1,
-                            ProducerId = 2,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 1"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 2"),
                             MovieCategory = MovieCategory.Documentary
                         },
                         new Movie()
                         {
                             Name = "Scoob",
                             Description = "This is the Scoob movie description",
-                            Price = 39.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-7.jpeg",
+                            Price = 39.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now.AddDays(-10),
                             EndDate = DateTime.Now.AddDays(-2),
-                            CinemaId = 1,
-                            ProducerId = 3,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 1"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 3"),
                             MovieCategory = MovieCategory.Cartoon
                         },
                         new Movie()
                         {
                             Name = "Cold Soles",
                             Description = "This is the Cold Soles movie description",
-                            Price = 39.50,
-                            ImageURL = "http://dotnethow.net/images/movies/movie-8.jpeg",
+                            Price = 39.50m,
+                            ImageURL = "/images/placeholder.svg",
                             StartDate = DateTime.Now.AddDays(3),
                             EndDate = DateTime.Now.AddDays(20),
-                            CinemaId = 1,
-                            ProducerId = 5,
+                            Cinema = cinemas.Single(cinema => cinema.Name == "Cinema 1"),
+                            Producer = producers.Single(producer => producer.FullName == "Producer 5"),
                             MovieCategory = MovieCategory.Drama
                         }
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync(cancellationToken);
                 }
+                var actors = await db.Actors.OrderBy(actor => actor.Id).ToListAsync(cancellationToken);
+                var movies = await db.Movies.OrderBy(movie => movie.Id).ToListAsync(cancellationToken);
                 //Actors & Movies
-                if (!db.Actors_Movies.Any())
+                if (!await db.Actors_Movies.AnyAsync(cancellationToken))
                 {
                     db.Actors_Movies.AddRange(new List<Actor_Movie>()
                     {
                         new Actor_Movie()
                         {
-                            ActorId = 1,
-                            MovieId = 1
+                            Actor = actors.Single(actor => actor.FullName == "Actor 1"),
+                            Movie = movies.Single(movie => movie.Name == "Life")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 3,
-                            MovieId = 1
+                            Actor = actors.Single(actor => actor.FullName == "Actor 3"),
+                            Movie = movies.Single(movie => movie.Name == "Life")
                         },
 
                          new Actor_Movie()
                         {
-                            ActorId = 1,
-                            MovieId = 2
+                            Actor = actors.Single(actor => actor.FullName == "Actor 1"),
+                            Movie = movies.Single(movie => movie.Name == "The Shawshank Redemption")
                         },
                          new Actor_Movie()
                         {
-                            ActorId = 4,
-                            MovieId = 2
+                            Actor = actors.Single(actor => actor.FullName == "Actor 4"),
+                            Movie = movies.Single(movie => movie.Name == "The Shawshank Redemption")
                         },
 
                         new Actor_Movie()
                         {
-                            ActorId = 1,
-                            MovieId = 3
+                            Actor = actors.Single(actor => actor.FullName == "Actor 1"),
+                            Movie = movies.Single(movie => movie.Name == "Ghost")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 2,
-                            MovieId = 3
+                            Actor = actors.Single(actor => actor.FullName == "Actor 2"),
+                            Movie = movies.Single(movie => movie.Name == "Ghost")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 5,
-                            MovieId = 3
-                        },
-
-
-                        new Actor_Movie()
-                        {
-                            ActorId = 2,
-                            MovieId = 4
-                        },
-                        new Actor_Movie()
-                        {
-                            ActorId = 3,
-                            MovieId = 4
-                        },
-                        new Actor_Movie()
-                        {
-                            ActorId = 4,
-                            MovieId = 4
+                            Actor = actors.Single(actor => actor.FullName == "Actor 5"),
+                            Movie = movies.Single(movie => movie.Name == "Ghost")
                         },
 
 
                         new Actor_Movie()
                         {
-                            ActorId = 2,
-                            MovieId = 5
+                            Actor = actors.Single(actor => actor.FullName == "Actor 2"),
+                            Movie = movies.Single(movie => movie.Name == "Race")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 3,
-                            MovieId = 5
+                            Actor = actors.Single(actor => actor.FullName == "Actor 3"),
+                            Movie = movies.Single(movie => movie.Name == "Race")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 4,
-                            MovieId = 5
-                        },
-                        new Actor_Movie()
-                        {
-                            ActorId = 5,
-                            MovieId = 5
+                            Actor = actors.Single(actor => actor.FullName == "Actor 4"),
+                            Movie = movies.Single(movie => movie.Name == "Race")
                         },
 
 
                         new Actor_Movie()
                         {
-                            ActorId = 3,
-                            MovieId = 6
+                            Actor = actors.Single(actor => actor.FullName == "Actor 2"),
+                            Movie = movies.Single(movie => movie.Name == "Scoob")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 4,
-                            MovieId = 6
+                            Actor = actors.Single(actor => actor.FullName == "Actor 3"),
+                            Movie = movies.Single(movie => movie.Name == "Scoob")
                         },
                         new Actor_Movie()
                         {
-                            ActorId = 5,
-                            MovieId = 6
+                            Actor = actors.Single(actor => actor.FullName == "Actor 4"),
+                            Movie = movies.Single(movie => movie.Name == "Scoob")
+                        },
+                        new Actor_Movie()
+                        {
+                            Actor = actors.Single(actor => actor.FullName == "Actor 5"),
+                            Movie = movies.Single(movie => movie.Name == "Scoob")
+                        },
+
+
+                        new Actor_Movie()
+                        {
+                            Actor = actors.Single(actor => actor.FullName == "Actor 3"),
+                            Movie = movies.Single(movie => movie.Name == "Cold Soles")
+                        },
+                        new Actor_Movie()
+                        {
+                            Actor = actors.Single(actor => actor.FullName == "Actor 4"),
+                            Movie = movies.Single(movie => movie.Name == "Cold Soles")
+                        },
+                        new Actor_Movie()
+                        {
+                            Actor = actors.Single(actor => actor.FullName == "Actor 5"),
+                            Movie = movies.Single(movie => movie.Name == "Cold Soles")
                         },
                     });
-                    db.SaveChanges();
+                    await db.SaveChangesAsync(cancellationToken);
                 }
             }
 

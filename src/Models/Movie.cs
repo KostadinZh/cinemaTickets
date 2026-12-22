@@ -1,6 +1,6 @@
-﻿using cinemaTickets.Data.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using cinemaTickets.Data.Enums;
 
 namespace cinemaTickets.Models
 {
@@ -11,7 +11,9 @@ namespace cinemaTickets.Models
 
         public string? Name { get; set; }
         public string? Description { get; set; }
-        public double? Price { get; set; }
+        [Range(typeof(decimal), "0.01", "99999999.99", ParseLimitsInInvariantCulture = true)]
+        public decimal Price { get; set; }
+        [Required]
         public string? ImageURL { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
@@ -27,7 +29,7 @@ namespace cinemaTickets.Models
         //Producer
         public int ProducerId { get; set; }
         [ForeignKey("ProducerId")]
-        public Producer Producer { get; set; }
+        public Producer? Producer { get; set; }
 
     }
 }

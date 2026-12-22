@@ -1,73 +1,56 @@
-﻿using cinemaTickets.Data;
 using cinemaTickets.Data.Services;
 using cinemaTickets.Models;
+using cinemaTickets.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace cinemaTickets.Controllers
+namespace cinemaTickets.Controllers;
+
+public class ActorsController(IActorsService service) : Controller
 {
-    public class ActorsController : Controller
-    {
-        private readonly IActorsService _service;
-        public ActorsController(IActorsService service)
-        {
-            _service = service;
-        }
-        public async Task <IActionResult> Index()
-        {
-            var allActors = await _service.GetAll();
-            return View(allActors);
-        }
-        public IActionResult Create()
-        {
-            return View();
-        }
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        View(await service.GetAllAsync(cancellationToken));
 
-        [HttpPost]
-        public IActionResult Create([Bind("FullName,ProfilePictureURL,Bio")] Actor actor)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(actor);
-            }
-            _service.Add(actor);
-            return RedirectToAction("Index");
-        }
-        public async Task <IActionResult> Details(int id)
-        {
-            var actorDetails=await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
-        }
-        public async Task<IActionResult>Edit (int id)
-        {
-            var actorDetails = await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
-        }
-        
-        [HttpPost]
-        public IActionResult Edit(int id,[Bind("Id,FullName,ProfilePictureURL,Bio")] Actor actor)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(actor);
-            }
-            _service.Update(id,actor);
-            return RedirectToAction("Index");
-        }
-        public async Task<IActionResult> Delete(int id)
-        {
-            var actorDetails = await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
-        }
-        [HttpPost,ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-        
-            await _service.Delete(id);
-            return RedirectToAction("Index");
-        }
+    public IActionResult Create() => View(new ActorFormModel());
+
+    [HttpPost]
+    public async Task<IActionResult> Create(ActorFormModel model, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid) return View(model);
+        await service.AddAsync(model.ToEntity(), cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        var actor = await service.GetByIdAsync(id, cancellationToken);
+        return actor is null ? NotFound() : View(actor);
+    }
+
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var actor = await service.GetByIdAsync(id, cancellationToken);
+        return actor is null ? NotFound() : View(ActorFormModel.FromEntity(actor));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, ActorFormModel model, CancellationToken cancellationToken)
+    {
+        if (id != model.Id) return BadRequest();
+        if (!ModelState.IsValid) return View(model);
+        var updated = await service.UpdateAsync(id, model.ToEntity(), cancellationToken);
+        return updated is null ? NotFound() : RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var actor = await service.GetByIdAsync(id, cancellationToken);
+        return actor is null ? NotFound() : View(actor);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(id, cancellationToken);
+        return RedirectToAction(nameof(Index));
     }
 }

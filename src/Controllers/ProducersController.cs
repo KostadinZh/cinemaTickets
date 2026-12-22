@@ -1,73 +1,56 @@
-﻿using cinemaTickets.Data;
 using cinemaTickets.Data.Services;
 using cinemaTickets.Models;
+using cinemaTickets.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace cinemaTickets.Controllers
+namespace cinemaTickets.Controllers;
+
+public class ProducersController(IProducersService service) : Controller
 {
-    public class ProducersController : Controller
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        View(await service.GetAllAsync(cancellationToken));
+
+    public IActionResult Create() => View(new ProducerFormModel());
+
+    [HttpPost]
+    public async Task<IActionResult> Create(ProducerFormModel model, CancellationToken cancellationToken)
     {
-        private readonly IProducersService _service;
-        public ProducersController(IProducersService db)
-        {
-            _service = db;
-        }
-        public async Task<IActionResult> Index()
-        {
-            var allProducers = await _service.GetAll();
-            return View(allProducers);
-        }
-        public IActionResult Create()
-        {
-            return View();
-        }
+        if (!ModelState.IsValid) return View(model);
+        await service.AddAsync(model.ToEntity(), cancellationToken);
+        return RedirectToAction(nameof(Index));
+    }
 
-        [HttpPost]
-        public IActionResult Create([Bind("FullName,ProfilePictureURL,Bio")] Producer producer)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(producer);
-            }
-            _service.Add(producer);
-            return RedirectToAction("Index");
-        }
-        public async Task<IActionResult> Details(int id)
-        {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
-        }
-        public async Task<IActionResult> Edit(int id)
-        {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
-        }
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
+    {
+        var producer = await service.GetByIdAsync(id, cancellationToken);
+        return producer is null ? NotFound() : View(producer);
+    }
 
-        [HttpPost]
-        public IActionResult Edit(int id, [Bind("Id,FullName,ProfilePictureURL,Bio")] Producer producer)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(producer);
-            }
-            _service.Update(id, producer);
-            return RedirectToAction("Index");
-        }
-        public async Task<IActionResult> Delete(int id)
-        {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
-        }
-        [HttpPost, ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
+    {
+        var producer = await service.GetByIdAsync(id, cancellationToken);
+        return producer is null ? NotFound() : View(ProducerFormModel.FromEntity(producer));
+    }
 
-            await _service.Delete(id);
-            return RedirectToAction("Index");
-        }
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, ProducerFormModel model, CancellationToken cancellationToken)
+    {
+        if (id != model.Id) return BadRequest();
+        if (!ModelState.IsValid) return View(model);
+        var updated = await service.UpdateAsync(id, model.ToEntity(), cancellationToken);
+        return updated is null ? NotFound() : RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var producer = await service.GetByIdAsync(id, cancellationToken);
+        return producer is null ? NotFound() : View(producer);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(id, cancellationToken);
+        return RedirectToAction(nameof(Index));
     }
 }

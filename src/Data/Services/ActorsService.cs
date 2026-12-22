@@ -1,46 +1,42 @@
-﻿using cinemaTickets.Models;
+using cinemaTickets.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace cinemaTickets.Data.Services
+namespace cinemaTickets.Data.Services;
+
+public sealed class ActorsService(ApplicationDbContext db, ILogger<ActorsService>? logger = null) : IActorsService
 {
-    public class ActorsService : IActorsService
+    public async Task<IEnumerable<Actor>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await db.Actors.AsNoTracking().ToListAsync(cancellationToken);
+
+    public async Task<Actor?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
+        await db.Actors.FindAsync([id], cancellationToken);
+
+    public async Task AddAsync(Actor actor, CancellationToken cancellationToken = default)
     {
-        private readonly ApplicationDbContext _db;
-        public ActorsService(ApplicationDbContext db)
-        {
-            _db = db;
-        }
-        public async Task<IEnumerable<Actor>> GetAll()
-        {
-            var allActors = await _db.Actors.ToListAsync();
-            return allActors;
-        }
-        public void Add(Actor actor)
-        {
-            _db.Actors.Add(actor);
-            _db.SaveChanges();
-        }
+        await db.Actors.AddAsync(actor, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        logger?.LogInformation("Created actor {ActorId}", actor.Id);
+    }
 
-        public async Task Delete(int Id)
-        {
-            var actor=await _db.Actors.FirstOrDefaultAsync(n => n.Id==Id);
-            _db.Actors.Remove(actor);
-            await _db.SaveChangesAsync();
-        }
+    public async Task<Actor?> UpdateAsync(int id, Actor newActor, CancellationToken cancellationToken = default)
+    {
+        var actor = await db.Actors.FindAsync([id], cancellationToken);
+        if (actor is null) return null;
 
-       
+        actor.FullName = newActor.FullName;
+        actor.ProfilePictureURL = newActor.ProfilePictureURL;
+        actor.Bio = newActor.Bio;
+        await db.SaveChangesAsync(cancellationToken);
+        logger?.LogInformation("Updated actor {ActorId}", actor.Id);
+        return actor;
+    }
 
-        public async Task <Actor> GetById(int id)
-        {
-            var actor=await _db.Actors.FirstOrDefaultAsync(x => x.Id == id);
-            return actor;
-        }
-
-        public async Task<Actor> Update(int Id, Actor newActor)
-        {
-            _db.Actors.Update(newActor);
-            _db.SaveChangesAsync();
-            return newActor;
-        }
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var actor = await db.Actors.FindAsync([id], cancellationToken);
+        if (actor is null) return;
+        db.Actors.Remove(actor);
+        await db.SaveChangesAsync(cancellationToken);
+        logger?.LogInformation("Deleted actor {ActorId}", id);
     }
 }
