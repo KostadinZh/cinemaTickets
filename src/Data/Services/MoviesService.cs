@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Data.Services
 {
-    public class MovieService:IMoviesService
+    public class MoviesService:IMoviesService
     {
         private readonly ApplicationDbContext _db;
-        public MovieService(ApplicationDbContext db)
+        public MoviesService(ApplicationDbContext db)
         {
             _db = db;
         }
@@ -39,7 +39,7 @@ namespace cinemaTickets.Data.Services
         public async Task<Movie> Update(int Id, Movie newMovie)
         {
             _db.Movies.Update(newMovie);
-            _db.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             return newMovie;
         }
     }

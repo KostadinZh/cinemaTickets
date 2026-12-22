@@ -23,8 +23,13 @@ namespace cinemaTickets.Data.Services
 
         public async Task Delete(int Id)
         {
-            var producer = await _db.Actors.FirstOrDefaultAsync(n => n.Id == Id);
-            _db.Actors.Remove(producer);
+            var producer = await _db.Producers.FirstOrDefaultAsync(n => n.Id == Id);
+            if (producer is null)
+            {
+                return;
+            }
+
+            _db.Producers.Remove(producer);
             await _db.SaveChangesAsync();
         }
 
@@ -39,7 +44,7 @@ namespace cinemaTickets.Data.Services
         public async Task<Producer> Update(int Id, Producer newProducer)
         {
             _db.Producers.Update(newProducer);
-            _db.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             return newProducer;
         }
     }

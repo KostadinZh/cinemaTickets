@@ -39,7 +39,7 @@ namespace cinemaTickets.Data.Services
         public async Task<Actor> Update(int Id, Actor newActor)
         {
             _db.Actors.Update(newActor);
-            _db.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             return newActor;
         }
     }
